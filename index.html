@@ -1,0 +1,259 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #app {
+    min-height: 660px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 2rem 1rem; position: relative; overflow: hidden;
+  }
+  #bg { position: absolute; inset: 0; border-radius: 12px; background: #1a0a2e; z-index: 0; }
+  .star { position: absolute; border-radius: 50%; background: #fff; animation: twinkle 2s infinite alternate; }
+  @keyframes twinkle { 0%{opacity:0.2} 100%{opacity:1} }
+  #content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 1.2rem; width: 100%; }
+  #title-text { font-size: 24px; font-weight: 500; color: #ffe066; text-align: center; letter-spacing: 1px; text-shadow: 0 0 12px #ffaa00; }
+  #stage-wrap { position: relative; width: 540px; height: 340px; display: flex; align-items: flex-end; justify-content: center; }
+  .balloon { position: absolute; }
+  #b1 { width:52px;height:64px;background:#ff6b6b;top:8px;left:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0.9; }
+  #b2 { width:46px;height:56px;background:#ffe066;top:2px;left:68px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0.85; }
+  #b3 { width:50px;height:60px;background:#a78bfa;top:12px;right:18px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0.9; }
+  #b4 { width:44px;height:54px;background:#34d399;top:5px;right:64px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;opacity:0.85; }
+  .balloon::after { content:'';position:absolute;bottom:-18px;left:50%;width:1px;height:18px;background:#aaa;transform:translateX(-50%); }
+  #whole-cake { transition: opacity 0.25s; }
+  #cut-cake { display: none; }
+  #slice-wrap {
+    position: absolute; right: 15px; bottom: 8px;
+    display: none; opacity: 0; transform: translateX(50px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  #slice-wrap.visible { opacity: 1; transform: translateX(0); }
+  #slice-label { text-align: center; font-size: 12px; color: #ffe066; margin-top: 4px; font-weight: 500; }
+  #confetti-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+  .cp { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { 0%{transform:translateY(-20px) rotate(0deg);opacity:1} 100%{transform:translateY(380px) rotate(720deg);opacity:0} }
+  #venue-box {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,224,102,0.3);
+    border-radius: 16px; padding: 16px 24px; display: none;
+    flex-direction: column; align-items: center; gap: 10px; width: 360px;
+  }
+  #venue-box.visible { display: flex; }
+  #venue-label { font-size: 14px; color: #d4b8ff; font-weight: 500; }
+  #venue-input {
+    width: 100%; padding: 10px 14px; border-radius: 10px;
+    border: 1px solid rgba(255,224,102,0.4);
+    background: rgba(255,255,255,0.1); color: #fff; font-size: 14px; outline: none;
+  }
+  #venue-input::placeholder { color: rgba(255,255,255,0.4); }
+  #venue-input:focus { border-color: #ffe066; }
+  #venue-send {
+    background: #7c3aed; color: #fff; border: none; border-radius: 50px;
+    padding: 10px 28px; font-size: 14px; font-weight: 500; cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  #venue-send:hover { background: #6d28d9; transform: translateY(-1px); }
+  #venue-send:active { transform: scale(0.97); }
+  #cut-btn {
+    background: #f59e0b; color: #1a0a2e; border: none; border-radius: 50px;
+    padding: 13px 38px; font-size: 17px; font-weight: 500; cursor: pointer;
+    box-shadow: 0 4px 18px rgba(245,158,11,0.5);
+    transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+  }
+  #cut-btn:hover { background: #d97706; transform: translateY(-2px); }
+  #cut-btn:active { transform: scale(0.97); }
+  #cut-btn:disabled { background: #555; color: #999; cursor: default; box-shadow: none; transform: none; }
+  #reset-btn {
+    background: transparent; border: 1.5px solid #f59e0b; color: #f59e0b;
+    border-radius: 50px; padding: 9px 26px; font-size: 14px; cursor: pointer;
+    transition: all 0.2s; display: none;
+  }
+  #reset-btn:hover { background: rgba(245,158,11,0.1); }
+</style>
+
+<div id="app">
+  <div id="bg"></div>
+  <div id="content">
+    <div id="title-text">Happy Birthday!</div>
+    <div id="stage-wrap">
+      <div class="balloon" id="b1"></div>
+      <div class="balloon" id="b2"></div>
+      <div class="balloon" id="b3"></div>
+      <div class="balloon" id="b4"></div>
+      <div id="confetti-layer"></div>
+
+      <svg id="whole-cake" width="290" height="305" viewBox="0 0 290 305" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="145" cy="290" rx="125" ry="12" fill="#3a200a"/>
+        <ellipse cx="145" cy="286" rx="125" ry="12" fill="#5a300f"/>
+        <rect x="15" y="202" width="260" height="82" rx="7" fill="#6b2d0f"/>
+        <ellipse cx="145" cy="202" rx="130" ry="12" fill="#8b3d14"/>
+        <path d="M15 215 Q38 234 62 216 Q86 235 110 217 Q134 235 158 217 Q182 235 206 217 Q230 234 254 216 Q268 228 275 215 L275 202 Q235 210 195 202 Q155 210 115 202 Q75 210 15 202Z" fill="#c8860a"/>
+        <rect x="62" y="130" width="166" height="74" rx="7" fill="#6b2d0f"/>
+        <ellipse cx="145" cy="130" rx="83" ry="10" fill="#8b3d14"/>
+        <path d="M62 142 Q85 160 108 143 Q131 161 154 143 Q177 160 200 143 Q218 157 228 142 L228 130 Q200 138 172 130 Q144 138 116 130 Q88 138 62 130Z" fill="#c8860a"/>
+        <rect x="100" y="68" width="90" height="64" rx="7" fill="#6b2d0f"/>
+        <ellipse cx="145" cy="68" rx="45" ry="8" fill="#8b3d14"/>
+        <path d="M100 80 Q117 96 134 81 Q151 97 168 81 Q184 95 190 80 L190 68 Q168 76 145 68 Q122 76 100 68Z" fill="#c8860a"/>
+        <circle cx="60" cy="240" r="4" fill="#ffe066"/>
+        <circle cx="120" cy="250" r="3" fill="#ffe066"/>
+        <circle cx="190" cy="245" r="4" fill="#ffe066"/>
+        <circle cx="240" cy="238" r="3" fill="#ffe066"/>
+        <circle cx="100" cy="165" r="3" fill="#fbbf24"/>
+        <circle cx="175" cy="170" r="3" fill="#fbbf24"/>
+        <rect x="110" y="44" width="9" height="26" rx="3" fill="#ff6b6b"/>
+        <rect x="128" y="38" width="9" height="32" rx="3" fill="#a78bfa"/>
+        <rect x="148" y="44" width="9" height="26" rx="3" fill="#34d399"/>
+        <rect x="166" y="41" width="9" height="29" rx="3" fill="#ffe066"/>
+        <ellipse cx="114" cy="42" rx="4" ry="6" fill="#ffdd44" opacity="0.95"/>
+        <ellipse cx="132" cy="36" rx="4" ry="6" fill="#ffdd44" opacity="0.95"/>
+        <ellipse cx="152" cy="42" rx="4" ry="6" fill="#ffdd44" opacity="0.95"/>
+        <ellipse cx="170" cy="39" rx="4" ry="6" fill="#ffdd44" opacity="0.95"/>
+        <line x1="145" y1="6" x2="145" y2="24" stroke="#ffe066" stroke-width="2.5"/>
+        <line x1="133" y1="11" x2="157" y2="21" stroke="#ffe066" stroke-width="2.5"/>
+        <line x1="157" y1="11" x2="133" y2="21" stroke="#ffe066" stroke-width="2.5"/>
+        <circle cx="145" cy="15" r="4" fill="#fff8cc"/>
+      </svg>
+
+      <svg id="cut-cake" width="290" height="305" viewBox="0 0 290 305" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="145" cy="290" rx="125" ry="12" fill="#3a200a"/>
+        <ellipse cx="145" cy="286" rx="125" ry="12" fill="#5a300f"/>
+        <path d="M15 202 L15 284 Q110 292 220 284 L220 202 Q185 210 150 202 Q115 210 80 202 Q48 208 15 202Z" fill="#6b2d0f"/>
+        <ellipse cx="115" cy="202" rx="100" ry="12" fill="#8b3d14"/>
+        <rect x="220" y="202" width="5" height="82" fill="#4a1f0a"/>
+        <path d="M15 215 Q38 234 62 216 Q86 235 110 217 Q134 235 158 217 Q178 232 200 217 Q210 225 220 215" fill="none" stroke="#c8860a" stroke-width="12" stroke-linecap="round"/>
+        <path d="M62 130 L62 204 L194 204 L194 130 Q170 138 145 130 Q120 138 95 130 Q78 136 62 130Z" fill="#6b2d0f"/>
+        <ellipse cx="128" cy="130" rx="66" ry="10" fill="#8b3d14"/>
+        <rect x="194" y="130" width="5" height="74" fill="#4a1f0a"/>
+        <path d="M62 142 Q85 160 108 143 Q131 161 154 143 Q172 156 192 143" fill="none" stroke="#c8860a" stroke-width="10" stroke-linecap="round"/>
+        <rect x="100" y="68" width="90" height="64" rx="7" fill="#6b2d0f"/>
+        <ellipse cx="145" cy="68" rx="45" ry="8" fill="#8b3d14"/>
+        <path d="M100 80 Q117 96 134 81 Q151 97 168 81 Q184 95 190 80 L190 68 Q168 76 145 68 Q122 76 100 68Z" fill="#c8860a"/>
+        <circle cx="60" cy="240" r="4" fill="#ffe066"/>
+        <circle cx="120" cy="250" r="3" fill="#ffe066"/>
+        <circle cx="190" cy="245" r="4" fill="#ffe066"/>
+        <circle cx="100" cy="165" r="3" fill="#fbbf24"/>
+        <rect x="110" y="44" width="9" height="26" rx="3" fill="#ff6b6b"/>
+        <rect x="128" y="38" width="9" height="32" rx="3" fill="#a78bfa"/>
+        <rect x="148" y="44" width="9" height="26" rx="3" fill="#34d399"/>
+        <ellipse cx="114" cy="42" rx="4" ry="6" fill="#ffdd44" opacity="0.95"/>
+        <ellipse cx="132" cy="36" rx="4" ry="6" fill="#ffdd44" opacity="0.95"/>
+        <ellipse cx="152" cy="42" rx="4" ry="6" fill="#ffdd44" opacity="0.95"/>
+      </svg>
+
+      <div id="slice-wrap">
+        <svg width="85" height="152" viewBox="0 0 85 152" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="42" cy="145" rx="38" ry="6" fill="#3a200a"/>
+          <ellipse cx="42" cy="142" rx="38" ry="6" fill="#5a300f"/>
+          <rect x="4" y="104" width="76" height="36" rx="4" fill="#6b2d0f"/>
+          <rect x="4" y="104" width="5" height="36" fill="#4a1f0a"/>
+          <rect x="4" y="104" width="76" height="10" fill="#c8860a" opacity="0.9"/>
+          <rect x="4" y="128" width="76" height="8" fill="#c8860a" opacity="0.5"/>
+          <rect x="16" y="60" width="54" height="46" rx="4" fill="#6b2d0f"/>
+          <rect x="16" y="60" width="5" height="46" fill="#4a1f0a"/>
+          <rect x="16" y="60" width="54" height="9" fill="#c8860a" opacity="0.9"/>
+          <rect x="16" y="92" width="54" height="8" fill="#c8860a" opacity="0.5"/>
+          <rect x="26" y="22" width="36" height="40" rx="4" fill="#6b2d0f"/>
+          <rect x="26" y="22" width="5" height="40" fill="#4a1f0a"/>
+          <rect x="26" y="22" width="36" height="8" fill="#c8860a" opacity="0.9"/>
+          <rect x="26" y="18" width="36" height="6" rx="2" fill="#8b3d14"/>
+          <circle cx="55" cy="120" r="3" fill="#ffe066"/>
+          <circle cx="38" cy="76" r="2" fill="#fbbf24"/>
+        </svg>
+        <div id="slice-label">Your slice!</div>
+      </div>
+    </div>
+
+    <div id="venue-box">
+      <div id="venue-label">Party kaha pe chahiye? Batao!</div>
+      <input id="venue-input" type="text" placeholder="e.g. Mumbai, ghar pe, rooftop..."/>
+      <button id="venue-send">Party Plan Banao</button>
+    </div>
+
+    <button id="cut-btn">Cake Kato!</button>
+    <button id="reset-btn">Dobara Karo</button>
+  </div>
+</div>
+
+<script>
+const cutBtn = document.getElementById('cut-btn');
+const resetBtn = document.getElementById('reset-btn');
+const wholeCake = document.getElementById('whole-cake');
+const cutCake = document.getElementById('cut-cake');
+const sliceWrap = document.getElementById('slice-wrap');
+const confettiLayer = document.getElementById('confetti-layer');
+const venueBox = document.getElementById('venue-box');
+const venueInput = document.getElementById('venue-input');
+const venueSend = document.getElementById('venue-send');
+const bg = document.getElementById('bg');
+
+const colors = ['#ff6b6b','#ffe066','#a78bfa','#34d399','#f472b6','#60a5fa','#fb923c','#ffffff'];
+
+function makeStars() {
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-delay:${Math.random()*2}s;animation-duration:${1.5+Math.random()*2}s`;
+    bg.appendChild(s);
+  }
+}
+makeStars();
+
+function spawnConfetti() {
+  confettiLayer.innerHTML = '';
+  for (let i = 0; i < 55; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'cp';
+      c.style.left = Math.random() * 100 + '%';
+      c.style.top = '-10px';
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+      c.style.animationDuration = (1.2 + Math.random() * 1.8) + 's';
+      c.style.animationDelay = (Math.random() * 0.5) + 's';
+      c.style.width = (6 + Math.random() * 9) + 'px';
+      c.style.height = (6 + Math.random() * 9) + 'px';
+      c.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      confettiLayer.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }, i * 40);
+  }
+}
+
+cutBtn.addEventListener('click', () => {
+  cutBtn.disabled = true;
+  wholeCake.style.opacity = '0.5';
+  setTimeout(() => wholeCake.style.opacity = '1', 80);
+  setTimeout(() => wholeCake.style.opacity = '0.3', 160);
+  setTimeout(() => {
+    wholeCake.style.display = 'none';
+    cutCake.style.display = 'block';
+    sliceWrap.style.display = 'block';
+    setTimeout(() => sliceWrap.classList.add('visible'), 30);
+    spawnConfetti();
+    setTimeout(() => {
+      resetBtn.style.display = 'inline-block';
+      venueBox.classList.add('visible');
+    }, 800);
+  }, 240);
+});
+
+venueSend.addEventListener('click', () => {
+  const venue = venueInput.value.trim();
+  if (!venue) { venueInput.focus(); return; }
+  sendPrompt('Mera birthday party ' + venue + ' pe plan karo! Decoration, food, games aur activities suggest karo.');
+});
+
+venueInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') venueSend.click();
+});
+
+resetBtn.addEventListener('click', () => {
+  wholeCake.style.display = 'block';
+  wholeCake.style.opacity = '1';
+  cutCake.style.display = 'none';
+  sliceWrap.classList.remove('visible');
+  sliceWrap.style.display = 'none';
+  confettiLayer.innerHTML = '';
+  cutBtn.disabled = false;
+  resetBtn.style.display = 'none';
+  venueBox.classList.remove('visible');
+  venueInput.value = '';
+});
+</script>
